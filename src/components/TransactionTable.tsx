@@ -1,7 +1,12 @@
 import type { Transaction } from '../types';
 import { TransactionRow } from './TransactionRow';
 
-export function TransactionTable({ items }: { items: Transaction[] }) {
+interface TransactionRowProps {
+    items: Transaction[];
+    onToggleFlag: (id: number) => void;
+}
+
+export function TransactionTable({ items, onToggleFlag }: TransactionRowProps) {
     if (items.length === 0) {
         return <p>Операций нет</p>;
     }
@@ -14,11 +19,12 @@ export function TransactionTable({ items }: { items: Transaction[] }) {
                 <th>Описание</th>
                 <th>Сумма</th>
                 <th>Статус</th>
+                <th></th>
             </tr>
             </thead>
             <tbody>
             {items.map((t) => (
-                <TransactionRow key={t.id} transaction={t} />
+                <TransactionRow key={t.id} transaction={t} onToggleFlag={onToggleFlag} />
             ))}
             </tbody>
         </table>
