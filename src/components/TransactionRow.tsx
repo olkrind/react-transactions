@@ -1,5 +1,6 @@
 import type { Transaction } from '../types';
 import { Amount } from './Amount.tsx';
+import { FormattedDate } from './FormattedDate';
 import { StatusBadge } from './StatusBadge.tsx';
 
 interface TransactionRowProps {
@@ -10,7 +11,7 @@ interface TransactionRowProps {
 export function TransactionRow({ transaction, onToggleFlag }: TransactionRowProps) {
     return (
         <tr>
-            <td>{transaction.date}</td>
+            <td><FormattedDate value={transaction.date} /></td>
             <td>{transaction.description}</td>
             <td><Amount value={transaction.amount}/></td>
             <td><StatusBadge status={transaction.status}/></td>

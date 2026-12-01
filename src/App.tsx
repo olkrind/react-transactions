@@ -1,37 +1,42 @@
 import { Card } from './components/Card';
 import { TransactionTable } from './components/TransactionTable.tsx';
 import { transactions } from './data/transactions';
-import { useState } from 'react';
-import { Filters, type StatusFilter } from './components/Filters';
+import { useReducer, useState } from 'react';
+import { Filters } from './components/Filters';
+import { filtersReducer, initialFilters } from './state/filters';
+import { LocaleContext, type Locale } from './state/locale';
 
 function App() {
   const [items, setItems] = useState(transactions);
-  const [status, setStatus] = useState<StatusFilter>('all');
-  const [query, setQuery] = useState('');
-  const [sortDesc, setSortDesc] = useState(true);
+  const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
+  const [locale, setLocale] = useState<Locale>('ru-RU');
 
   const visible = items
-    .filter((t) => status === 'all' || t.status === status)
-    .filter((t) => t.description.toLowerCase().includes(query.trim().toLowerCase()));
-
-  const sorted = visible.toSorted((a, b) => (sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+    .filter((t) => filters.status === 'all' || t.status === filters.status)
+    .filter((t) => !filters.onlyFlagged || t.flagged)
+    .filter((t) => t.description.toLowerCase().includes(filters.query.trim().toLowerCase()))
+    .toSorted((a, b) => (filters.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
 
   function handleToggleFlag(id: number) {
     setItems(items.map((t) => (t.id === id ? { ...t, flagged: !t.flagged } : t)));
   }
 
   return (
-    <main>
-      <h1>История операций</h1>
+    <LocaleContext value={locale}>
+      <main>
+        <button onClick={() => setLocale(locale === 'ru-RU' ? 'en-GB' : 'ru-RU')}>
+          {locale === 'ru-RU' ? 'EN' : 'RU'}
+        </button>
 
-      <Filters status={status} onStatusChange={setStatus} query={query} onQueryChange={setQuery} />
+        <h1>История операций</h1>
 
-      <button onClick={() => setSortDesc(!sortDesc)}>Дата {sortDesc ? '↓' : '↑'}</button>
+        <Filters filters={filters} dispatch={dispatch} />
 
-      <Card title="Операции" actions={<span>{transactions.length} шт.</span>}>
-        <TransactionTable items={sorted} onToggleFlag={handleToggleFlag} />
-      </Card>
-    </main>
+        <Card title="Операции" actions={visible.length > 0 && <span>{visible.length} шт.</span>}>
+          <TransactionTable items={visible} onToggleFlag={handleToggleFlag} />
+        </Card>
+      </main>
+    </LocaleContext>
   );
 }
 
