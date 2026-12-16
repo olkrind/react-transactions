@@ -2,12 +2,15 @@ import { Card } from './components/Card';
 import { TransactionTable } from './components/TransactionTable.tsx';
 import { useReducer, useState } from 'react';
 import { Filters } from './components/Filters';
+import { NewTransactionForm } from './components/NewTransactionForm';
 import { filtersReducer, initialFilters } from './state/filters';
 import { LocaleContext, type Locale } from './state/locale';
-import { useTransactions } from './state/transactions';
+import { useTransactions, useTransactionsDispatch } from './state/transactions';
+import type { Transaction } from './types';
 
 function App() {
   const items = useTransactions();
+  const transactionsDispatch = useTransactionsDispatch();
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
   const [locale, setLocale] = useState<Locale>('ru-RU');
 
@@ -17,6 +20,11 @@ function App() {
     .filter((t) => t.description.toLowerCase().includes(filters.query.trim().toLowerCase()))
     .toSorted((a, b) => (filters.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
 
+  function handleAdd(transaction: Omit<Transaction, 'id'>) {
+    const id = Math.max(0, ...items.map((t) => t.id)) + 1;
+    transactionsDispatch({ type: 'added', transaction: { ...transaction, id } });
+  }
+
   return (
     <LocaleContext value={locale}>
       <main>
@@ -25,6 +33,8 @@ function App() {
         </button>
 
         <h1>История операций</h1>
+
+        <NewTransactionForm onAdd={handleAdd} />
 
         <Filters filters={filters} dispatch={dispatch} />
 
