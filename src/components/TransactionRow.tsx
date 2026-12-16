@@ -21,6 +21,9 @@ export function TransactionRow({ transaction }: TransactionRowProps) {
                 <button onClick={() => dispatch({ type: 'flagToggled', id: transaction.id })} aria-label="Отметить" >
                     {transaction.flagged ?  '★' : '☆'}
                 </button>
+                <button onClick={() => dispatch({ type: 'deleted', id: transaction.id })} aria-label="Удалить">
+                    ✕
+                </button>
             </td>
         </tr>
     );
