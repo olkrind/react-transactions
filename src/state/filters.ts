@@ -33,5 +33,9 @@ export function filtersReducer(state: FiltersState, action: FiltersAction): Filt
       return { ...state, onlyFlagged: !state.onlyFlagged };
     case 'reset':
       return initialFilters;
+    default: {
+      const unreachable: never = action;
+      return unreachable;
+    }
   }
 }
