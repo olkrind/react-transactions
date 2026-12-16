@@ -29,6 +29,9 @@ function App() {
         <Filters filters={filters} dispatch={dispatch} />
 
         <Card title="Операции" actions={visible.length > 0 && <span>{visible.length} шт.</span>}>
+          <p>
+            Найдено: {visible.length} из {items.length}
+          </p>
           <TransactionTable items={visible} />
         </Card>
       </main>
