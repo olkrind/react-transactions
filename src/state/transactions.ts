@@ -1,3 +1,4 @@
+import { createContext, useContext, type Dispatch } from 'react';
 import type { Transaction } from '../types';
 
 export type TransactionsAction =
@@ -18,4 +19,23 @@ export function transactionsReducer(state: Transaction[], action: TransactionsAc
       return unreachable;
     }
   }
+}
+
+export const TransactionsContext = createContext<Transaction[] | null>(null);
+export const TransactionsDispatchContext = createContext<Dispatch<TransactionsAction> | null>(null);
+
+export function useTransactions(): Transaction[] {
+  const items = useContext(TransactionsContext);
+  if (items === null) {
+    throw new Error('useTransactions must be used inside <TransactionsProvider>');
+  }
+  return items;
+}
+
+export function useTransactionsDispatch(): Dispatch<TransactionsAction> {
+  const dispatch = useContext(TransactionsDispatchContext);
+  if (dispatch === null) {
+    throw new Error('useTransactionsDispatch must be used inside <TransactionsProvider>');
+  }
+  return dispatch;
 }

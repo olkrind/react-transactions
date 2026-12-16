@@ -3,10 +3,9 @@ import { TransactionRow } from './TransactionRow';
 
 interface TransactionRowProps {
     items: Transaction[];
-    onToggleFlag: (id: number) => void;
 }
 
-export function TransactionTable({ items, onToggleFlag }: TransactionRowProps) {
+export function TransactionTable({ items }: TransactionRowProps) {
     if (items.length === 0) {
         return <p>Операций нет</p>;
     }
@@ -24,7 +23,7 @@ export function TransactionTable({ items, onToggleFlag }: TransactionRowProps) {
             </thead>
             <tbody>
             {items.map((t) => (
-                <TransactionRow key={t.id} transaction={t} onToggleFlag={onToggleFlag} />
+                <TransactionRow key={t.id} transaction={t} />
             ))}
             </tbody>
         </table>

@@ -1,3 +1,4 @@
+import { useTransactionsDispatch } from '../state/transactions';
 import type { Transaction } from '../types';
 import { Amount } from './Amount.tsx';
 import { FormattedDate } from './FormattedDate';
@@ -5,10 +6,11 @@ import { StatusBadge } from './StatusBadge.tsx';
 
 interface TransactionRowProps {
     transaction: Transaction;
-    onToggleFlag: (id: number) => void;
 }
 
-export function TransactionRow({ transaction, onToggleFlag }: TransactionRowProps) {
+export function TransactionRow({ transaction }: TransactionRowProps) {
+    const dispatch = useTransactionsDispatch();
+
     return (
         <tr>
             <td><FormattedDate value={transaction.date} /></td>
@@ -16,7 +18,7 @@ export function TransactionRow({ transaction, onToggleFlag }: TransactionRowProp
             <td><Amount value={transaction.amount}/></td>
             <td><StatusBadge status={transaction.status}/></td>
             <td>
-                <button onClick={() => onToggleFlag(transaction.id)} aria-label="Отметить" >
+                <button onClick={() => dispatch({ type: 'flagToggled', id: transaction.id })} aria-label="Отметить" >
                     {transaction.flagged ?  '★' : '☆'}
                 </button>
             </td>
