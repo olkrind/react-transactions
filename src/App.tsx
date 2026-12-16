@@ -5,9 +5,10 @@ import { useReducer, useState } from 'react';
 import { Filters } from './components/Filters';
 import { filtersReducer, initialFilters } from './state/filters';
 import { LocaleContext, type Locale } from './state/locale';
+import { transactionsReducer } from './state/transactions';
 
 function App() {
-  const [items, setItems] = useState(transactions);
+  const [items, transactionsDispatch] = useReducer(transactionsReducer, transactions);
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
   const [locale, setLocale] = useState<Locale>('ru-RU');
 
@@ -18,7 +19,7 @@ function App() {
     .toSorted((a, b) => (filters.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
 
   function handleToggleFlag(id: number) {
-    setItems(items.map((t) => (t.id === id ? { ...t, flagged: !t.flagged } : t)));
+    transactionsDispatch({ type: 'flagToggled', id });
   }
 
   return (
