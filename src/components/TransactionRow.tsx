@@ -12,10 +12,10 @@ export function TransactionRow({ transaction }: TransactionRowProps) {
     const dispatch = useTransactionsDispatch();
 
     return (
-        <tr>
+        <tr className={transaction.status === 'failed' ? 'row--failed' : undefined}>
             <td><FormattedDate value={transaction.date} /></td>
             <td>{transaction.description}</td>
-            <td><Amount value={transaction.amount}/></td>
+            <td className="amount"><Amount value={transaction.amount}/></td>
             <td><StatusBadge status={transaction.status}/></td>
             <td>
                 <button onClick={() => dispatch({ type: 'flagToggled', id: transaction.id })} aria-label="Отметить" >
