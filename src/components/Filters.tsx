@@ -29,15 +29,6 @@ export function Filters({ filters, dispatch }: FiltersProps) {
           onChange={(e) => dispatch({ type: 'queryChanged', query: e.target.value })}
         />
       </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={filters.onlyFlagged}
-          onChange={() => dispatch({ type: 'onlyFlaggedToggled' })}
-        />{' '}
-        Только отмеченные
-      </label>
-      <button onClick={() => dispatch({ type: 'sortToggled' })}>Дата {filters.sortDesc ? '↓' : '↑'}</button>
       <button onClick={() => dispatch({ type: 'reset' })}>Сбросить</button>
     </div>
   );
