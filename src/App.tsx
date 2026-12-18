@@ -12,7 +12,7 @@ export default function App() {
   const [locale, setLocale] = useState<Locale>('ru-RU');
   const debouncedQuery = useDebouncedValue(filters.query, 300);
 
-  const { page, loadStatus, error } = useTransactions({
+  const { page, loadStatus, error, retry } = useTransactions({
     status: filters.status,
     query: debouncedQuery,
     page: 1,
@@ -50,7 +50,11 @@ export default function App() {
         <Filters ref={searchRef} filters={filters} dispatch={dispatch} />
         <Card title="Операции">
           {loadStatus === 'loading' && <p>Загрузка…</p>}
-          {loadStatus === 'error' && <p role="alert">Ошибка: {error}</p>}
+          {loadStatus === 'error' && (
+            <p role="alert">
+              Ошибка: {error} <button onClick={retry}>Повторить</button>
+            </p>
+          )}
           {loadStatus === 'success' && page && <TransactionTable items={page.items} />}
         </Card>
       </main>

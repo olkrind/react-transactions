@@ -7,16 +7,17 @@ interface Result {
   error: string | null;
 }
 
-function keyOf({ status, query, page }: TransactionsParams) {
-  return `${status}|${query}|${page}`;
+function keyOf({ status, query, page }: TransactionsParams, attempt: number) {
+  return `${status}|${query}|${page}|${attempt}`;
 }
 
 export function useTransactions({ status, query, page }: TransactionsParams) {
   const [result, setResult] = useState<Result | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
-    const key = keyOf({ status, query, page });
+    const key = keyOf({ status, query, page }, attempt);
     fetchTransactions({ status, query, page })
       .then((data) => {
         if (!ignore) setResult({ key, data, error: null });
@@ -27,14 +28,15 @@ export function useTransactions({ status, query, page }: TransactionsParams) {
     return () => {
       ignore = true;
     };
-  }, [status, query, page]);
+  }, [status, query, page, attempt]);
 
-  const isCurrent = result !== null && result.key === keyOf({ status, query, page });
+  const isCurrent = result !== null && result.key === keyOf({ status, query, page }, attempt);
   const loadStatus = !isCurrent ? 'loading' : result.error ? 'error' : 'success';
 
   return {
     page: result?.data ?? null, // во время загрузки — прошлые данные
     loadStatus,
     error: isCurrent ? result.error : null,
+    retry: () => setAttempt((a) => a + 1),
   };
 }
