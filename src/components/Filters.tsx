@@ -1,12 +1,13 @@
-import type { Dispatch } from 'react';
+import type { Dispatch, Ref } from 'react';
 import type { FiltersAction, FiltersState } from '../state/filters';
 
 interface FiltersProps {
   filters: FiltersState;
   dispatch: Dispatch<FiltersAction>;
+  ref?: Ref<HTMLInputElement>;
 }
 
-export function Filters({ filters, dispatch }: FiltersProps) {
+export function Filters({ filters, dispatch, ref }: FiltersProps) {
   return (
     <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
       <label>
@@ -24,6 +25,7 @@ export function Filters({ filters, dispatch }: FiltersProps) {
       <label>
         Поиск{' '}
         <input
+          ref={ref}
           type="search"
           value={filters.query}
           onChange={(e) => dispatch({ type: 'queryChanged', query: e.target.value })}
