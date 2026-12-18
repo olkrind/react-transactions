@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { Card } from './components/Card';
 import { Filters } from './components/Filters';
 import { TransactionTable } from './components/TransactionTable';
-import { filtersReducer, initialFilters } from './state/filters';
+import { filtersReducer, initialFilters, type FiltersAction } from './state/filters';
 import { LocaleContext, type Locale } from './state/locale';
 import { useTransactions } from './hooks/useTransactions';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
@@ -10,13 +10,19 @@ import { useDebouncedValue } from './hooks/useDebouncedValue';
 export default function App() {
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
   const [locale, setLocale] = useState<Locale>('ru-RU');
+  const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(filters.query, 300);
 
-  const { page, loadStatus, error, retry } = useTransactions({
+  const { page: data, loadStatus, error, retry } = useTransactions({
     status: filters.status,
     query: debouncedQuery,
-    page: 1,
+    page,
   });
+
+  function handleFiltersChange(action: FiltersAction) {
+    dispatch(action);
+    setPage(1);
+  }
 
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -30,7 +36,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const title = `Операции: ${page?.total ?? 0}`;
+  const title = `Операции: ${data?.total ?? 0}`;
   // /* var 1 */
   // useEffect(() => {
   //   document.title = title;
@@ -47,7 +53,7 @@ export default function App() {
           {locale === 'ru-RU' ? 'EN' : 'RU'}
         </button>
         <h1>История операций</h1>
-        <Filters ref={searchRef} filters={filters} dispatch={dispatch} />
+        <Filters ref={searchRef} filters={filters} dispatch={handleFiltersChange} />
         <Card title="Операции">
           {loadStatus === 'loading' && <p>Загрузка…</p>}
           {loadStatus === 'error' && (
@@ -55,7 +61,13 @@ export default function App() {
               Ошибка: {error} <button onClick={retry}>Повторить</button>
             </p>
           )}
-          {loadStatus === 'success' && page && <TransactionTable items={page.items} />}
+          {loadStatus === 'success' && data && <TransactionTable items={data.items} />}
+          <button onClick={() => setPage(page - 1)} disabled={page === 1}>
+            Назад
+          </button>
+          <button onClick={() => setPage(page + 1)} disabled={loadStatus !== 'success' || !data?.hasMore}>
+            Вперёд
+          </button>
         </Card>
       </main>
     </LocaleContext>
