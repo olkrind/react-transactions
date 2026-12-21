@@ -61,13 +61,19 @@ export default function App() {
         <h1>История операций</h1>
         <Filters ref={searchRef} filters={filters} dispatch={handleFiltersChange} />
         <Card title="Операции">
-          {loadStatus === 'loading' && <p>Загрузка…</p>}
+          {/*{loadStatus === 'loading' && <p>Загрузка…</p>}*/}
+          {loadStatus === 'loading' && !data && <p>Загрузка…</p>}
           {loadStatus === 'error' && (
             <p role="alert">
               Ошибка: {error} <button onClick={retry}>Повторить</button>
             </p>
           )}
-          {loadStatus === 'success' && data && <TransactionTable items={data.items} />}
+          {/*{loadStatus === 'success' && data && <TransactionTable items={data.items} />}*/}
+          {loadStatus !== 'error' && data && (
+            <div style={{ opacity: loadStatus === 'loading' ? 0.5 : 1 }}>
+              <TransactionTable items={data.items} />
+            </div>
+          )}
           <button onClick={() => setPage(page - 1)} disabled={page === 1}>
             Назад
           </button>
