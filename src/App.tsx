@@ -6,14 +6,20 @@ import { filtersReducer, initialFilters, type FiltersAction } from './state/filt
 import { LocaleContext, type Locale } from './state/locale';
 import { useTransactions } from './hooks/useTransactions';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
+import { useLocalStorage } from './hooks/useLocalStorage';
 
 export default function App() {
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
-  const [locale, setLocale] = useState<Locale>('ru-RU');
+  const [locale, setLocale] = useLocalStorage<Locale>('locale', 'ru-RU');
   const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(filters.query, 300);
 
-  const { page: data, loadStatus, error, retry } = useTransactions({
+  const {
+    page: data,
+    loadStatus,
+    error,
+    retry,
+  } = useTransactions({
     status: filters.status,
     query: debouncedQuery,
     page,
