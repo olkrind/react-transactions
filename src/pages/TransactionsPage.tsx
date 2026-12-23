@@ -1,28 +1,43 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { fetchTransactions } from '../api/transactions';
 import { Card } from '../components/Card';
-import { Filters } from '../components/Filters';
+import { Filters, type StatusFilter } from '../components/Filters';
 import { TransactionTable } from '../components/TransactionTable';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { filtersReducer, initialFilters, type FiltersAction } from '../state/filters';
+import { filtersReducer, initialFilters } from '../state/filters';
 
 export function TransactionsPage() {
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
   const debouncedQuery = useDebouncedValue(filters.query, 300);
-  const [page, setPage] = useState(1);
-  const params = { status: filters.status, query: debouncedQuery, page };
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const status = (searchParams.get('status') ?? 'all') as StatusFilter;
+  const page = Number(searchParams.get('page') ?? '1');
+
+  function handleStatusChange(next: StatusFilter) {
+    setSearchParams((prev) => {
+      if (next === 'all') prev.delete('status');
+      else prev.set('status', next);
+      prev.delete('page');
+      return prev;
+    });
+  }
+
+  function handlePageChange(next: number) {
+    setSearchParams((prev) => {
+      prev.set('page', String(next));
+      return prev;
+    });
+  }
+
+  const params = { status, query: debouncedQuery, page };
   const { data, isPending, isError, error, isPlaceholderData, refetch } = useQuery({
     queryKey: ['transactions', params],
     queryFn: () => fetchTransactions(params),
     placeholderData: keepPreviousData,
   });
-
-  function handleFiltersChange(action: FiltersAction) {
-    dispatch(action);
-    setPage(1);
-  }
 
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -49,7 +64,13 @@ export function TransactionsPage() {
       <title>{title}</title>
       {/*  */}
       <h1>История операций</h1>
-      <Filters ref={searchRef} filters={filters} dispatch={handleFiltersChange} />
+      <Filters
+        ref={searchRef}
+        filters={filters}
+        dispatch={dispatch}
+        status={status}
+        onStatusChange={handleStatusChange}
+      />
       <Card title="Операции">
         {isPending && <p>Загрузка…</p>}
         {isError && (
@@ -57,15 +78,11 @@ export function TransactionsPage() {
             Ошибка: {error.message} <button onClick={() => refetch()}>Повторить</button>
           </p>
         )}
-        {!isError && data && (
-          <div style={{ opacity: isPlaceholderData ? 0.5 : 1 }}>
-            <TransactionTable items={data.items} />
-          </div>
-        )}
-        <button onClick={() => setPage(page - 1)} disabled={page === 1}>
+        {data && <TransactionTable items={data.items} />}
+        <button onClick={() => handlePageChange(page - 1)} disabled={page === 1}>
           Назад
         </button>
-        <button onClick={() => setPage(page + 1)} disabled={isPlaceholderData || !data?.hasMore}>
+        <button onClick={() => handlePageChange(page + 1)} disabled={isPlaceholderData || !data?.hasMore}>
           Вперёд
         </button>
       </Card>

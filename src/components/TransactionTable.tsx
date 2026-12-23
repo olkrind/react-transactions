@@ -17,6 +17,7 @@ export function TransactionTable({ items }: { items: Transaction[] }) {
           <th>Описание</th>
           <th>Сумма</th>
           <th>Статус</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
