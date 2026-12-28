@@ -52,6 +52,12 @@ export async function fetchTransactions(params: TransactionsParams): Promise<Tra
   };
 }
 
+export async function fetchFlaggedTransactions(): Promise<TransactionsPage> {
+  await delay();
+  const items = db.filter((t) => t.flagged).map((t) => ({ ...t }));
+  return { items, total: items.length, hasMore: false };
+}
+
 export async function fetchTransaction(id: number): Promise<Transaction> {
   await delay();
   const found = db.find((t) => t.id === id);

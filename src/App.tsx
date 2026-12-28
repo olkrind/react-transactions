@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { FlaggedPage } from './pages/FlaggedPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { TransactionPage } from './pages/TransactionPage';
@@ -17,6 +18,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<TransactionsPage />} />
+          <Route path="flagged" element={<FlaggedPage />} />
           <Route path="transactions/:id" element={<TransactionPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
