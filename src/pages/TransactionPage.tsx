@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
-import { fetchTransaction } from '../api/transactions';
+import { fetchTransaction, NotFoundError } from '../api/transactions';
 import { Amount } from '../components/Amount';
 import { FormattedDate } from '../components/FormattedDate';
 import { StatusBadge } from '../components/StatusBadge';
+import { NotFoundPage } from './NotFoundPage';
 
 export function TransactionPage() {
   const { id } = useParams();
@@ -12,10 +13,14 @@ export function TransactionPage() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['transaction', transactionId],
     queryFn: () => fetchTransaction(transactionId),
+    retry: (failureCount, error) => !(error instanceof NotFoundError) && failureCount < 3,
   });
 
   if (isPending) return <p>Загрузка…</p>;
-  if (isError) return <p role="alert">{error.message}</p>;
+  if (isError) {
+    if (error instanceof NotFoundError) return <NotFoundPage />;
+    return <p role="alert">{error.message}</p>;
+  }
 
   return (
     <article>

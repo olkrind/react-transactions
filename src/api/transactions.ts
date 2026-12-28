@@ -13,6 +13,8 @@ export interface TransactionsPage {
   hasMore: boolean;
 }
 
+export class NotFoundError extends Error {}
+
 const PAGE_SIZE = 10;
 const statuses: TransactionStatus[] = ['completed', 'pending', 'failed'];
 
@@ -61,7 +63,7 @@ export async function fetchFlaggedTransactions(): Promise<TransactionsPage> {
 export async function fetchTransaction(id: number): Promise<Transaction> {
   await delay();
   const found = db.find((t) => t.id === id);
-  if (!found) throw new Error(`Операция ${id} не найдена`);
+  if (!found) throw new NotFoundError(`Операция ${id} не найдена`);
   return { ...found };
 }
 
