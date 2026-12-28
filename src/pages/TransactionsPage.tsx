@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useEffectEvent, useReducer, useRef } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { fetchTransactions } from '../api/transactions';
@@ -9,12 +9,27 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { filtersReducer, initialFilters } from '../state/filters';
 
 export function TransactionsPage() {
-  const [filters, dispatch] = useReducer(filtersReducer, initialFilters);
-  const debouncedQuery = useDebouncedValue(filters.query, 300);
-
   const [searchParams, setSearchParams] = useSearchParams();
   const status = (searchParams.get('status') ?? 'all') as StatusFilter;
   const page = Number(searchParams.get('page') ?? '1');
+  const q = searchParams.get('q') ?? '';
+
+  const [filters, dispatch] = useReducer(filtersReducer, { ...initialFilters, query: q });
+  const debouncedQuery = useDebouncedValue(filters.query, 300);
+
+  const writeQuery = useEffectEvent((query: string) => {
+    if (query === q) return;
+    setSearchParams((prev) => {
+      if (query) prev.set('q', query);
+      else prev.delete('q');
+      prev.delete('page');
+      return prev;
+    });
+  });
+
+  useEffect(() => {
+    writeQuery(debouncedQuery);
+  }, [debouncedQuery]);
 
   function handleStatusChange(next: StatusFilter) {
     setSearchParams((prev) => {
@@ -32,7 +47,7 @@ export function TransactionsPage() {
     });
   }
 
-  const params = { status, query: debouncedQuery, page };
+  const params = { status, query: q, page };
   const { data, isPending, isError, error, isPlaceholderData, refetch } = useQuery({
     queryKey: ['transactions', params],
     queryFn: () => fetchTransactions(params),
