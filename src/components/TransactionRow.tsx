@@ -1,4 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
+import { transactionQuery } from '../api/queries';
 import { useToggleFlag } from '../hooks/useToggleFlag';
 import type { Transaction } from '../types';
 import { Amount } from './Amount';
@@ -7,6 +9,7 @@ import { StatusBadge } from './StatusBadge';
 
 export function TransactionRow({ transaction }: { transaction: Transaction }) {
   const toggle = useToggleFlag();
+  const queryClient = useQueryClient();
 
   return (
     <tr>
@@ -14,7 +17,12 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
         <FormattedDate value={transaction.date} />
       </td>
       <td>
-        <Link to={`/transactions/${transaction.id}`}>{transaction.description}</Link>
+        <Link
+          to={`/transactions/${transaction.id}`}
+          onMouseEnter={() => queryClient.prefetchQuery(transactionQuery(transaction.id))}
+        >
+          {transaction.description}
+        </Link>
       </td>
       <td>
         <Amount value={transaction.amount} />
